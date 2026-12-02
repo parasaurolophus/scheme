@@ -320,48 +320,16 @@ continuations](#first-class-continuations), this makes Continuation Passing
 Style ([CPS](#continuation-passing-style)) available as a design paradigm at the
 application level.
 
-### [factorial1.rkt](./factorial1.rkt)
-
-In particular, [factorial1.rkt](./factorial1.rkt) literally implements the
+In particular, [`factorial1`](./factorial.rkt) literally implements the
 traditional definition of `n!`:
 
-<math display="block">
-    <mrow>
-        <mi>n</mi>
-        <mo>!</mo>
-        <mo>=</mo>
-    </mrow>
-    <mo>{</mo>
-    <mtable>
-        <mtr>
-            <mtd style="text-align: left;">
-                <mn>1</mn>
-            </mtd>
-            <mtd style="text-align: left;">
-                <mtext>when</mtext>
-                <mspace width="0.5em" />
-                <mi>n</mi>
-                <mo>&le;</mo>
-                <mn>1</mn>
-            </mtd>
-        </mtr>
-        <mtr>
-            <mtd style="text-align: left;">
-                <mi>n</mi>
-                <mo>&times;</mo>
-                <mo>(</mo>
-                <mi>n</mi>
-                <mo>&minus;</mo>
-                <mn>1</mn>
-                <mo>)</mo>
-                <mo>!</mo>
-            </mtd>
-            <mtd style="text-align: left;">
-                <mtext>otherwise</mtext>
-            </mtd>
-        </mtr>
-    </mtable>
-</math>
+$$
+n! =
+\begin{cases}
+1, & \text{if} \ n \le 1 \\
+n \times (n - 1)!, & \text{otherwise}
+\end{cases}
+$$
 
 in a manner susceptible to stack overflow, just as for any similar
 self-recursive implementation of `n!` in any other programming language.
@@ -375,13 +343,11 @@ self-recursive implementation of `n!` in any other programming language.
       (* n (factorial1 (- n 1)))))
 ```
 
-### [factorial2.rkt](./factorial2.rkt)
-
-On the first of several other hands, [factorial2.rkt](./factorial2.rkt) avoids
-the stack overflow issue using the `do` looping special form introduced into
-later versions of Scheme, modeled on the same form from other Lisp dialects.
-This is exactly how `n!` should be implemented in any procedural programming
-language lacking tail-call optimization.
+On the first of several other hands, [`factorial2`](./factorial.rkt) avoids the
+stack overflow issue using the `do` looping special form introduced into later
+versions of Scheme, modeled on the same form from other Lisp dialects. This is
+exactly how `n!` should be implemented in any procedural programming language
+lacking tail-call optimization.
 
 ```scheme
 ; another way NOT to define n! in scheme (even though it is
@@ -393,96 +359,30 @@ language lacking tail-call optimization.
       (set! a (* a x)))))
 ```
 
-While the [factorial2.rkt](./factorial2.rkt) version works, it is not considered
+While the [`factorial2`](./factorial.rkt) version works, it is not considered
 good Scheme style, not least because the Scheme compiler will transform it under
 the covers into something fairly closely resembling the version in
-[factorial3.rkt](./factorial3.rkt) in any case. So why defer such optimizations
-to the compiler when applying them yourself results in code that is easier to
+[`factorial3`](./factorial.rkt) in any case. So why defer such optimizations to
+the compiler when applying them yourself results in code that is easier to
 write, read and maintain?
 
-### [factorial3.rkt](./factorial3.rkt)
-
-The version in [factorial3.rkt](./factorial3.rkt) implements this mathematically
+The version in [`factorial3`](./factorial.rkt) implements this mathematically
 equivalent variation of the traditional definition of `n!`:
 
-<math display="block">
-    <mtable>
-        <mtr>
-            <mtd style="text-align: left;">
-                <mrow>
-                    <mi>n</mi>
-                    <mo>!</mo>
-                </mrow>
-                <mo>=</mo>
-                <mrow>
-                    <mi>f</mi>
-                    <mo>(</mo>
-                    <mi>n</mi>
-                    <mo>,</mo>
-                    <mn>1</mn>
-                    <mo>)</mo>
-                </mrow>
-            </mtd>
-        </mtr>
-        <mtr>
-            <mtd style="text-align: left;">
-                <mtext>where</mtext>
-                <mspace width="0.5em" />
-                <mrow>
-                    <mi>f</mi>
-                    <mo>(</mo>
-                    <mi>x</mi>
-                    <mo>,</mo>
-                    <mn>a</mn>
-                    <mo>)</mo>
-                </mrow>
-                <mo>=</mo>
-                <mo>{</mo>
-                <mrow>
-                    <mtable>
-                        <mtr>
-                            <mtd style="text-align: left;">
-                                <mi>a</mi>
-                            </mtd>
-                            <mtd style="text-align: left;">
-                                <mtext>when</mtext>
-                                <mspace width="0.5em" />
-                                <mi>x</mi>
-                                <mo>&le;</mo>
-                                <mn>1</mn>
-                            </mtd>
-                        </mtr>
-                        <mtr>
-                            <mtd style="text-align: left;">
-                                <mi>f</mi>
-                                <mo>(</mo>
-                                <mrow>
-                                    <mi>x</mi>
-                                    <mo>&minus;</mo>
-                                    <mn>1</mn>
-                                </mrow>
-                                <mo>,</mo>
-                                <mrow>
-                                    <mi>x</mi>
-                                    <mo>&times;</mo>
-                                    <mi>a</mi>
-                                </mrow>
-                                <mo>)</mo>
-                            </mtd>
-                            <mtd style="text-align: left;">
-                                <mtext>otherwise</mtext>
-                            </mtd>
-                        </mtr>
-                    </mtable>
-                </mrow>
-            </mtd>
-        </mtr>
-    </mtable>
-</math>
+$$
+\begin{align*}
+& n! = f(n, \ 1) \\
+& \text{where} \ f(x, \ a) =
+\begin{cases}
+a, & \text{if} \ x \le 1 \\
+f(x - 1, \ x * a), & \text{otherwise}
+\end{cases}
+\end{align*}
+$$
 
 In particular, it introduces a helper function, `f`, that implements effectively
-the same self-recursive logic as in [factorial1.rkt](./factorial1.rkt) but
-places the self-call in _tail position_.
+the same self-recursive logic as in [`factorial1`](./factorial.rkt) but places
+the self-call in _tail position_.
 
 ---
 
@@ -497,8 +397,8 @@ the last thing the calling function does such that whatever the call returns
 becomes the value of the caller without further access or manipulation by the
 caller.
 
-In the case of [factorial1.rkt](./factorial1.rkt) vs
-[factorial3.rkt](./factorial3.rkt), the self-call in the former is _not_ in tail
+In the case of [`factorial1`](./factorial.rkt) vs
+[`factorial3`](./factorial.rkt), the self-call in the former is _not_ in tail
 position because first `factorial1` calls itself, then it multiplies the
 returned value by its own parameter before returning. This requires the use of a
 distinct _stack frame_ at each level in the calling hierarchy to keep track of
@@ -558,8 +458,8 @@ sequence, only the last subform is in tail position:
 The Scheme specification requires that the compiler detect such tail-calls and
 optimize them in such a way that the resulting code is at least (if not more)
 efficient than the code emitted for an equivalent `do` or `for` loop, without
-growing the stack. So [factorial3.rkt](./factorial3.rkt) has all of the same
-performance and memory optimizations as [factorial2.rkt](./factorial2.rkt), but
+growing the stack. So [`factorial3`](./factorial.rkt) has all of the same
+performance and memory optimizations as [`factorial2`](./factorial.rkt), but
 with [CPS](#continuation-passing-style) based optimizations pre-applied at the
 source-code level.
 
@@ -575,18 +475,16 @@ source-code level.
 
 But wait! There's more!
 
-### [factorial4.rkt](./factorial4.rkt)
-
-Finally, [factorial4.rkt](./factorial4.rkt) implements 100% identical logic to
-[factorial3.rkt](./factorial3.rkt) but using a named `let` to make the code
-more readable. In fact, the version in [factorial4.rkt](./factorial4.rkt) is
-highly reminiscent of that in [factorial1.rkt](./factorial1.rkt), making it
-quite obvious that the two functions are mathematically equivalent, while still
-avoiding the potential for stack overlows.
+Finally, [`!`](./factorial.rkt) implements 100% identical logic to
+[`factorial3`](./factorial.rkt) but using a named `let` to make the code more
+readable. In fact, the version in [`!`](./factorial.rkt) is highly reminiscent
+of that in [`factorial1`](./factorial.rkt), making it quite obvious that the two
+functions are mathematically equivalent, while still avoiding the potential for
+stack overlows.
 
 ```scheme
 ;; the idiomatic way to implement n! in scheme
-(define (factorial4 n)
+(define (! n)
   (let f ((x n)
           (a 1))
     (if (<= x 1)
@@ -594,9 +492,9 @@ avoiding the potential for stack overlows.
         (f (- x 1) (* a x)))))
 ```
 
-Even though [factorial2](./factorial2.rkt) will seem much more intuitive at
-first glance than [factorial3](./factorial3.rkt) or
-[factorial4](./factorial4.rkt) to programmers coming to Scheme from other
+Even though [`factorial2`](./factorial.rkt) will seem much more intuitive at
+first glance than [`factorial3`](./factorial.rkt) or
+[`!`](./factorial.rkt) to programmers coming to Scheme from other
 languages (even other Lisp dialects), Scheme was designed from the ground up to
 support self-recursion in tail position as the natural way to implement
 iteration. The original authors of the first version of Scheme coined the term
@@ -620,7 +518,7 @@ the code which receives that procedure's return value and uses it in some
 subsequent computation. The exact code representing the direct continuation of
 any given statement in any given programming language is usually implicit code
 generated by the compiler, with application-level code invoked along the way in
-a fairly modular (from the compiler's point of view) way.
+a fairly modular fashion, from the compiler's point of view.
 
 ---
 
@@ -652,8 +550,9 @@ because:
 - The continuation of that variable-binding code is only indirectly the
   invocation of the built-in `+` function
   
-- Under the covers, each of the arguments to `+` are evaluated in the order
-  written and the continuation of _those_ evaluations is the application of `+`
+- Under the covers, each of the arguments to `+` are evaluated in some order
+  chosen by the compiler and the continuation of _those_ evaluations is the
+  application of `+`
 
 - Specifically, the direct continuation of the code that binds `x` to its
   initial value is yet more implicitly generated code which:
@@ -683,14 +582,15 @@ As shown by the preceding discussion, the order in which expressions are
 evaluated and how expressions' values are passed to their continuations is
 dependent on the syntax and semantics of a given programming language. The
 common term for the rules for selecting the order of expression evaluation and
-continuation invocation is "flow of control." In order to be useful, any
-programming language must include some number of special forms for declaring
-non-sequential flow of control.
-
-Such special forms not only include simple conditionals like `if` but in most
-languages also include looping constructs like `for`, `do`, `while` etc. as well
-as keywords like `return`, `break`, `continue`, `throw`, `catch` and so on to
-handle special-but-not-uncommon corner cases.
+continuation invocation is "flow of control." The default flow-of-control in
+imperative languages is sequential execution. I.e. the continuation of each
+statement is, other things being equal, the next statement in the order they
+appear in the source code. In order to be useful, any programming language must
+include some number of special forms for declaring non-sequential flow of
+control. Such special forms not only include simple conditionals like `if` but
+in most languages also include looping constructs like `for`, `do`, `while` etc.
+as well as keywords like `return`, `break`, `continue`, `throw`, `catch` and so
+on to handle special-but-not-uncommon corner cases.
 
 </details>
 

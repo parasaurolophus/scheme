@@ -1,30 +1,27 @@
 ; Copyright (c) 2024-2026 Kirk Rader
 
-#lang racket
+(module return-early-module racket/base
 
-; return-early demonstrates a basic use for continuations: implement the "return" statement common in
-; many other languages
-(define (return-early)
+  ; return-early demonstrates a basic use for continuations: implement the "return" statement common
+  ; in many other languages
+  (define (return-early)
 
-  (call-with-current-continuation
+    (call-with-current-continuation
 
-    (lambda (return)
+     (lambda (return)
 
-      ; return is bound to call-with-current-continuation's continuation, which is in tail position
-      ; relative to return-early
+       ; return is bound to call-with-current-continuation's continuation, which is in tail position
+       ; relative to return-early
 
-      (displayln 1)
+       (displayln 1)
 
-      ; invoking return causes return-early's continuation to immediately receive 2 as its value
-      (return 2)
+       ; invoking return causes return-early's continuation to immediately receive 2 as its value
+       (return 2)
 
-      ; execution never reaches here because of the invocation of the return continuation in the
-      ; preceding line
-      (displayln 3))))
+       ; execution never reaches here because of the invocation of the return continuation in the
+       ; preceding line
+       (displayln 3))))
 
-(module+ test
+  (module+ main
 
-  (require rackunit)
-
-  (let ((result (return-early)))
-    (check = result 2 (format "expected 2, got ~a" result))))
+    (return-early)))

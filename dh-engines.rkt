@@ -31,8 +31,6 @@
            first-true
            make-engine
            make-simple-engine
-           start-timer
-           stop-timer
            timed-lambda
            timed-let
            timed-let*

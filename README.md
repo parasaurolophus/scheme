@@ -41,122 +41,23 @@ deserve to consider yourself a truly extraordinary coder.
 Consider the following formulas of λ-calculus (with the addition of [Church
 Numerals] and corresponding arithmetic operations):
 
-<math display="block">
-    <mtable>
-        <mtr>
-            <mtd>
-                <mtext>Let</mtext>
-            </mtd>
-            <mtd style="text-align: left;">
-                <mrow>
-                    <mi>f</mi>
-                    <mo>=</mo>
-                    <mrow>
-                        <mo>λ</mo>
-                        <mi>x</mi>
-                        <mo>.</mo>
-                        <mrow>
-                            <mo>(</mo>
-                            <mi>x</mi>
-                            <mo>+</mo>
-                            <mn>1</mn>
-                            <mo>)</mo>
-                        </mrow>
-                    </mrow>
-                </mrow>
-            </mtd>
-        </mtr>
-        <mtr>
-            <mtd>
-                <mtext>and</mtext>
-            </mtd>
-            <mtd style="text-align: left;">
-                <mrow>
-                    <mi>n</mi>
-                    <mo>=</mo>
-                    <mrow>
-                        <mi>f</mi>
-                        <mo>(</mo>
-                        <mn>2</mn>
-                        <mo>)</mn>
-                    </mrow>
-                </mrow>
-            </mtd>
-        </mtr>
-        <mtr>
-            <mtd>
-                <mspace width="1em" />
-                <mtext>∴</mtext>
-            </mtd>
-            <mtd style="text-align: left;">
-                <mrow>
-                    <mi>n</mi>
-                    <mo>≡</mo>
-                    <mn>3</mn>
-                </mrow>
-            </mtd>
-        </mtr>
-    </mtable>
-</math>
+$$
+\begin{align*}
+\text{Let} \ f & = (\lambda x . (x + 1)) \\
+\text{and} \ n & = f(2) \\
+\therefore n & \equiv 3
+\end{align*}
+$$
 
 _[Note that Church would have written the preceding on a chalkboard as:_
 
-<math display="block">
-    <mtable>
-        <mtr>
-            <mtd>
-                <mtext>Let</mtext>
-            </mtd>
-            <mtd style="text-align: left;">
-                <mrow>
-                    <mi>f</mi>
-                    <mo>=</mo>
-                    <mrow>
-                        <mo>λ</mo>
-                        <mi>x</mi>
-                        <mo>.</mo>
-                        <mrow>
-                            <mo>+</mo>
-                            <mspace width="0.5em" />
-                            <mi>x</mi>
-                            <mspace width="0.5em" />
-                            <mn>1</mn>
-                        </mrow>
-                    </mrow>
-                </mrow>
-            </mtd>
-        </mtr>
-        <mtr>
-            <mtd>
-                <mtext>and</mtext>
-            </mtd>
-            <mtd style="text-align: left;">
-                <mrow>
-                    <mi>n</mi>
-                    <mo>=</mo>
-                    <mrow>
-                        <mi>f</mi>
-                        <mspace width="0.5em" />
-                        <mn>2</mn>
-                    </mrow>
-                </mrow>
-            </mtd>
-        </mtr>
-        <mtr>
-            <mtd>
-                <mspace width="1em" />
-                <mtext>∴</mtext>
-            </mtd>
-            <mtd style="text-align: left;">
-                <mrow>
-                    <mi>n</mi>
-                    <mo>≡</mo>
-                    <mn>3</mn>
-                </mrow>
-            </mtd>
-        </mtr>
-    </mtable>
-</math>
+$$
+\begin{align*}
+\text{Let} \ f & = \lambda x . + x \ 1 \\
+\text{and} \ n & = f \ 2 \\
+\therefore n & \equiv 3
+\end{align*}
+$$
 
 _He was a huge fan of prefix (a.k.a. Polish) notation and missed no opportunity
 to extole its virtues, primariy due to the fact that it allows for almost all
@@ -168,8 +69,8 @@ _to dewy-eyed Sophomores like myself, at the time.]_
 
 The preceding would be read in English as:
 
-> _Let_ f _be a function that adds 1 to its argument and_ n _be the result of
-> applying_ f _to 2. Therefore_ n _is 3._
+_Let_ f _be a function that adds 1 to its argument and_ n _be the result of
+applying_ f _to 2. Therefore_ n _is 3._
 
 In the terminology of formal linguistics, λ is a _variable-binding operator_
 used to define mathematical computations.
@@ -184,10 +85,11 @@ Scheme:
   n)
 ```
 
-Pasting the preceding [sexpr] into a REPL (Read-Eval-Print Loop) for any Lisp
-environment will display 3 as the result. Many moden Lisp environments will even
-accept a unicode λ character as a synonym for spelling out `lambda` in ASCII,
-making the relationship to λ-Calculus that much more clear:
+Pasting the preceding [sexpr] (structured expression) into a REPL
+(Read-Eval-Print Loop) for any Lisp environment will display 3 as the result.
+Many moden Lisp environments will even accept a unicode λ character as a synonym
+for spelling out `lambda` in ASCII, making the relationship to λ-Calculus that
+much more clear:
 
 ```scheme
 (let* ((f (λ (x) (+ x 1)))
@@ -351,7 +253,7 @@ lacking tail-call optimization.
 
 ```scheme
 ; another way NOT to define n! in scheme (even though it is
-; the only way to do so in most programming languages)
+; the only reasonable way to do so in most programming languages)
 (define (factorial2 n)
   (let ((a 1))
     (do ((x n (- x 1)))
@@ -412,12 +314,12 @@ existing stack frame rather than needing a new frame of its own. [More on this
 [later](#stack-frames-tail-calls-and-continuations).]
 
 Note that this requires support from any intermediate forms in a calling
-sequence. In particular, almost every self-call needs to be wrapped in an `if`
-or similar conditional construct in order to prevent infinite loops. Most
-built-in special forms in Scheme are implemented such that if they appear in
-tail position so will their subordinate clauses. Thus, the self-call to `f` is
-in tail position not only relative to the definition of `f`, itself, but it is
-also in tail position relative to `factorial3` as a whole.
+sequence. For example, almost every self-call needs to be wrapped in an `if` or
+similar conditional construct in order to prevent infinite loops. Most built-in
+special forms in Scheme are implemented such that if they appear in tail
+position so will their subordinate clauses. Thus, the self-call to `f` is in
+tail position relative to the `if` inside the definition of `f`and is also in
+tail position relative to `factorial3` as a whole.
 
 The same applies to most built-in control-flow forms such as `begin`, `cond`,
 `when` `unless` etc. For forms with multiple subforms that are executed in
@@ -426,27 +328,30 @@ sequence, only the last subform is in tail position:
 ```scheme
 ;; only the last form in the body of begin, let etc. is in tail position
 (let ((n (not-tail-position)))
-  (also-not-tail-position)
+  (not-tail-position)
   (tail-position))
 
 ;; both branches of an if are in tail postion, but the test expression is not
 (if (not-tail-position)
-  (tail-position)
-  (also-tail-position))
+  (begin
+    (not-tail-position)
+    (tail-position))
+  (tail-position
+    (not-tail-position)
+    (not-tail-position)))
 
 ;; the last form in each clause of a cond is in tail position
 (cond
 
   ((not-tail-position)
-   (also-not-tail-postion)
+   (not-tail-postion)
    (tail-position))
 
-  ((again-not-tail-position)
-   (also-tail-position))
+  ((not-tail-position)
+   (tail-position))
    
    (else
-    (once-again-not-tail-position)
-    (once-again-tail-position)))
+    (tail-position (not-tail-position))))
 ```
 
 ...and so on.
@@ -464,7 +369,7 @@ with [CPS](#continuation-passing-style) based optimizations pre-applied at the
 source-code level.
 
 ```scheme
-;; a way to define n! (but not the best way)
+;; a good way to define n! (but not the best way)
 (define (factorial3 n)
   (letrec ((f (lambda (x a)
                 (if (<= x 1)
@@ -493,19 +398,18 @@ stack overlows.
 ```
 
 Even though [`factorial2`](./factorial.rkt) will seem much more intuitive at
-first glance than [`factorial3`](./factorial.rkt) or
-[`!`](./factorial.rkt) to programmers coming to Scheme from other
-languages (even other Lisp dialects), Scheme was designed from the ground up to
-support self-recursion in tail position as the natural way to implement
-iteration. The original authors of the first version of Scheme coined the term
+first glance than [`factorial3`](./factorial.rkt) or [`!`](./factorial.rkt) to
+programmers coming to Scheme from other languages (even other Lisp dialects),
+Scheme was designed from the ground up to support self-recursion in tail
+position as the natural way to implement iteration.
+
+The original authors of the first version of Scheme coined the term
 [CPS](#continuation-passing-style) to describe one of their motivations for
 creating what was, at the time, yet another Lisp dialect (back when dialects of
-Lisp were as common as dirt).
-
-[CPS](#continuation-passing-style) is so powerful that it has become a staple
-of compiler design for many programming languages even though only a precious
-few languages extend its benefits to application-level code in the manner of
-Scheme.
+Lisp were as common as dirt). [CPS](#continuation-passing-style) is so powerful
+that it has become a staple of compiler design for many programming languages
+even though only a precious few languages extend its benefits to
+application-level code in the manner of Scheme.
 
 Which brings us to...
 
@@ -673,10 +577,9 @@ control back to the point in the code for which it is the continuation while
 "reanimating" the previously  exited lexcial environment in which it was
 created. If such an invocation is made to and from tail position, this hand-off
 of control from procedure to procedure can continue indefinitely without danger
-of stack overlow, world without end... and that is the essence of
-[CPS](#continuation-passing-style). Before going there, here is how the
-[return-early](./return-early.rkt) example can be extended to demonstrate a
-basic kind of resumable exception handling:
+of stack overlow, and that is the essence of [CPS](#continuation-passing-style).
+Before going there, here is how the [return-early](./return-early.rkt) example
+can be extended to demonstrate a basic kind of resumable exception handling:
 
 ```scheme
 ;; return-resume demonstrates using a continuation to resume a
@@ -742,8 +645,8 @@ foo
 - The body of the reanimated `let` then prints the value of `resumed` as a
   side-effect and then returns the value 2
 
-- This causes `return-resume` original continuation to _return a second time_,
-  updating the value of the global variable `k` to 2
+- This causes `return-resume`'s' original continuation to _return a second
+  time_, updating the value of the global variable `k` to 2
 
 Understanding the last bullet point is essential.
 
@@ -761,7 +664,7 @@ involved. Consider this function, which builds on
 ;; return a function which, when invoked, returns a continuation
 ;;
 ;; the resumable function's closure includes a counter which is initialized to 0
-;; when it first invoked
+;; when it is first invoked
 ;;
 ;; each time the resumable function's continuation is invoked, it increments the
 ;; counter and returns the updated value

@@ -1,8 +1,8 @@
 #lang racket/base
 
 (provide !
-        fifo-empty?
-        fifo-length
+         fifo-empty?
+         fifo-length
          fifo-pop!
          fifo-push!
          make-fifo
@@ -16,7 +16,7 @@
 ; Tail-recursive implementation of n!
 ;
 ; n! = f(n, 1)
-;                  /̅ a,                  if x <= 1
+;                  /̅  a,                  if x <= 1
 ; where f(x, a) = {
 ;                  \_ f(x - 1, x * a),    otherwise
 ;

@@ -1,5 +1,3 @@
-; Copyright (c) Kirk Rader 2026
-
 #lang racket
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -25,11 +23,7 @@
          decrement-timer!
          first-true
          make-engine
-         make-simple-engine
-         timed-lambda
-         timed-let
-         timed-let*
-         timed-letrec)
+         make-simple-engine)
 
 (define clock 0)
 
@@ -143,32 +137,6 @@
       (lambda (engine-return)
         (engine-return (proc))))))
 
-(define-syntax-rule (timed-lambda bindings form ...)
-  (lambda bindings
-    (decrement-timer!)
-    form ...))
-
-(define-syntax (timed-let stx)
-  (syntax-case stx ()
-    ((_ bindings)
-     #'(let bindings (decrement-timer!)))
-    ((_ bindings form)
-     #'(let bindings (decrement-timer!) form))
-    ((_ first second form ...)
-     (if (identifier? #'first)
-         #'(let first second (decrement-timer!) form ...)
-         #'(let first (decrement-timer!) second form ...)))))
-
-(define-syntax-rule (timed-let* bindings form ...)
-  (let* bindings
-    (decrement-timer!)
-    form ...))
-
-(define-syntax-rule (timed-letrec bindings form ...)
-  (letrec bindings
-    (decrement-timer!)
-    form ...))
-
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ; Wrap each thunk in an engine and run them all in a round-robin queue. Terminate the queue when one
 ; of the engines returns a value other than #f or all engines complete. Note that this will work
@@ -202,11 +170,11 @@
     ((_)
      #f)
     ((_ expression ...)
-     (first-true (timed-lambda () expression) ...))))
+     (first-true (lambda () (decrement-timer!) expression) ...))))
 
 ; Unit tests
 ;
-;    roco test dh-engines.rkt
+;    raco test dh-engines.rkt
 (module+ test
 
   (require rackunit)
@@ -226,112 +194,52 @@
             stop-timer))))
     (check-= count 2 0))
 
-  ; test timed-lambda
-  (let ((count 0))
-    (call/cc
-      (lambda (escape)
-        (letrec ((handler (lambda () (escape count)))
-                 (loop (timed-lambda ()
-                                     (set! count (+ count 1))
-                                     (loop))))
-          (dynamic-wind
-            (lambda () (start-timer 2 handler))
-            loop
-            stop-timer))))
-    (check-= count 1 0))
+  (define counts (make-hash))
 
-  ; test timed-let
-  (let ((count 0))
-    (call/cc
-      (lambda (escape)
-        (dynamic-wind
-          (lambda () (start-timer 2 (lambda () (escape count))))
-          (lambda ()
-            (timed-let loop ()
-                       (set! count (+ count 1))
-                       (loop)))
-          stop-timer)))
-    (check-= count 1 0))
+  (define (finite-loop label n result)
+    (let loop ((count 0))
+      (decrement-timer!)
+      (cond ((>= count n) result)
+            (else
+              (hash-update! counts label add1 0)
+              (loop (+ count 1))))))
 
-  ; test timed-let*
-  (let ((count 0))
-    (call/cc
-      (lambda (escape)
-        (dynamic-wind
-          (lambda () (start-timer 2 (lambda () (escape count))))
-          (lambda ()
-            (let loop ((_continue #t))
-              (timed-let* ((increment (lambda () (set! count (+ count 1))))
-                           (f (lambda () (increment))))
-                          (f)
-                          (loop #t))))
-          stop-timer)))
-    (check-= count 1 0))
+  (define (infinite-loop label)
+    (let loop ((count 0))
+      (decrement-timer!)
+      (hash-update! counts label add1 0)
+      (loop (+ count 1))))
 
-  ; test timed-letrec
-  (let ((count 0))
-    (call/cc
-      (lambda (escape)
-        (dynamic-wind
-          (lambda () (start-timer 2 (lambda () (escape count))))
-          (lambda ()
-            (let loop ((_continue #t))
-              (timed-letrec ((increment (lambda () (set! count (+ count 1))))
-                             (f (lambda () (increment))))
-                            (f)
-                            (loop #t))))
-          stop-timer)))
-    (check-= count 1 0))
+  (check-eq?
 
-  (let* ((counts (make-hash))
-         ; increment a labeled counter
-         (increment (lambda (label)
-                      (hash-update! counts label add1 0)))
-         ; invoke 3 computations concurrently
-         (result (concurrent-or
-                   ; a computation that returns #f after 5 iterations
-                   (timed-let loop ((count 0))
-                              (increment 'a)
-                              (if (>= count 4)
-                                  #f
-                                  (loop (+ count 1))))
-                   ; a computation that never terminates
-                   (timed-let loop ((count 0))
-                              (increment '∞)
-                              (loop (+ count 1)))
-                   ; a computation that return 'b after 10 iterations
-                   (timed-let loop ((count 0))
-                              (increment 'b)
-                              (if (>= count 9)
-                                  'b
-                                  (loop (+ count 1)))))))
-    ; check result and counts after concurrent-or terminates (which it should, despite the infinite
-    ; loop in one of its terms because another does terminate with a value other than #f in a finite
-    ; amount of time)
-    (check eq? result 'b (format "expected result 'b, got '~a" result))
-    (let ((count (hash-ref counts 'a)))
-      (check = count 5 (format "expected 'a count to be 5, got ~a" count)))
-    (let ((count (hash-ref counts 'b)))
-      (check = count 10 (format "expected 'b count to be 10, got ~a" count)))
-    (let ((count (hash-ref counts '∞)))
-      (check = count 10 (format "expected '∞ count to be 10, got ~a" count)))))
+    (concurrent-or (finite-loop 'a 4 #f)
+                   (infinite-loop '∞)
+                   (finite-loop 'b 6 'b))
+    'b)
+
+  (check-= (hash-ref counts 'a) 4 0)
+  (check-= (hash-ref counts '∞) 7 0)
+  (check-= (hash-ref counts 'b) 6 0))
 
 ; Program entry point
 ;
 ;    racket dh-engines.rkt
 (module+ main
 
-  (concurrent-or
-    (timed-let loop ((count 0))
-               (printf "a ~a~n" count)
-               (if (> count 3)
-                   #f
-                   (loop (+ count 1))))
-    (timed-let loop ((count 0))
-               (printf "∞ ~a~n" count)
-               (loop (+ count 1)))
-    (timed-let loop ((count 0))
-               (printf "b ~a~n" count)
-               (if (> count 5)
-                   'b
-                   (loop (+ count 1))))))
+  (define (finite-loop label n result)
+    (let loop ((count 0))
+      (decrement-timer!)
+      (cond ((>= count n) result)
+            (else
+              (printf "~a ~a~n" label count)
+              (loop (+ count 1))))))
+
+  (define (infinite-loop label)
+    (let loop ((count 0))
+      (decrement-timer!)
+      (printf "~a ~a~n" label count)
+      (loop (+ count 1))))
+
+  (concurrent-or (finite-loop 'a 4 #f)
+                 (infinite-loop '∞)
+                 (finite-loop 'b 6 'b)))

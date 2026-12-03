@@ -96,7 +96,7 @@
   (set! engine-block
         (lambda ()
           (call-with-current-continuation
-            (lambda (resume)
+            (lambda (_)
               (do-expire)))))
 
   (set! engine-return
@@ -134,50 +134,59 @@
     ((_ expression ...)
      (first-true (lambda () (decrement-timer!) expression) ...))))
 
+; Unit tests
+;
+;    raco test dh-engines.rkt
 (module+ test
 
   (require rackunit)
 
   (define counts (make-hash))
 
-  (concurrent-or
+  (define (finite-loop label n result)
     (let loop ((count 0))
       (decrement-timer!)
-      (hash-update! counts 'a add1 0)
-      (if (> count 3)
-          #f
-          (loop (+ count 1))))
+      (cond ((>= count n) result)
+            (else
+              (hash-update! counts label add1 0)
+              (loop (+ count 1))))))
+
+  (define (infinite-loop label)
     (let loop ((count 0))
       (decrement-timer!)
-      (hash-update! counts '∞ add1 0)
-      (loop (+ count 1)))
-    (let loop ((count 0))
-      (decrement-timer!)
-      (hash-update! counts 'b add1 0)
-      (if (> count 5)
-          'b
-          (loop (+ count 1)))))
+      (hash-update! counts label add1 0)
+      (loop (+ count 1))))
+
+  (check-eq?
+
+    (concurrent-or (finite-loop 'a 4 #f)
+                   (infinite-loop '∞)
+                   (finite-loop 'b 6 'b))
+    'b)
 
   (check-= (hash-ref counts 'a) 4 0)
-  (check-= (hash-ref counts '∞) 6 0)
+  (check-= (hash-ref counts '∞) 7 0)
   (check-= (hash-ref counts 'b) 6 0))
 
+; Program entry point
+;
+;    racket simple-engines.rkt
 (module+ main
 
-  (concurrent-or
+  (define (finite-loop label n result)
     (let loop ((count 0))
       (decrement-timer!)
-      (printf "a ~a~n" count)
-      (if (> count 3)
-          #f
-          (loop (+ count 1))))
+      (cond ((>= count n) result)
+            (else
+              (printf "~a ~a~n" label count)
+              (loop (+ count 1))))))
+
+  (define (infinite-loop label)
     (let loop ((count 0))
       (decrement-timer!)
-      (printf "∞ ~a~n" count)
-      (loop (+ count 1)))
-    (let loop ((count 0))
-      (decrement-timer!)
-      (printf "b ~a~n" count)
-      (if (> count 5)
-          'b
-          (loop (+ count 1))))))
+      (printf "~a ~a~n" label count)
+      (loop (+ count 1))))
+
+  (concurrent-or (finite-loop 'a 4 #f)
+                 (infinite-loop '∞)
+                 (finite-loop 'b 6 'b)))

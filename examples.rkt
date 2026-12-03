@@ -1,6 +1,8 @@
 #lang racket/base
 
 (provide !
+        fifo-empty?
+        fifo-length
          fifo-pop!
          fifo-push!
          make-fifo

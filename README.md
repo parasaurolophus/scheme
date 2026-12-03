@@ -222,8 +222,8 @@ continuations](#first-class-continuations), this makes Continuation Passing
 Style ([CPS](#continuation-passing-style)) available as a design paradigm at the
 application level.
 
-In particular, [`factorial1`](./factorial.rkt) literally implements the
-traditional definition of `n!`:
+In particular, `factorial1` literally implements the traditional definition of
+`n!`:
 
 $$
 n! =
@@ -245,14 +245,14 @@ self-recursive implementation of `n!` in any other programming language.
       (* n (factorial1 (- n 1)))))
 ```
 
-On the first of several other hands, [`factorial2`](./factorial.rkt) avoids the
-stack overflow issue using the `do` looping special form introduced into later
-versions of Scheme, modeled on the same form from other Lisp dialects. This is
-exactly how `n!` should be implemented in any procedural programming language
-lacking tail-call optimization.
+On the first of several other hands, `factorial2` avoids the stack overflow
+issue using the `do` looping special form introduced into later versions of
+Scheme, modeled on the same form from other Lisp dialects. This is exactly how
+`n!` should be implemented in any structured programming language lacking
+tail-call optimization.
 
 ```scheme
-; another way NOT to define n! in scheme (even though it is
+; another way NOT to define n! in Scheme (even though it is
 ; the only reasonable way to do so in most programming languages)
 (define (factorial2 n)
   (let ((a 1))
@@ -261,15 +261,14 @@ lacking tail-call optimization.
       (set! a (* a x)))))
 ```
 
-While the [`factorial2`](./factorial.rkt) version works, it is not considered
-good Scheme style, not least because the Scheme compiler will transform it under
-the covers into something fairly closely resembling the version in
-[`factorial3`](./factorial.rkt) in any case. So why defer such optimizations to
-the compiler when applying them yourself results in code that is easier to
-write, read and maintain?
+While the `factorial2` version works, it is not considered good Scheme style,
+not least because the Scheme compiler will transform it under the covers into
+something fairly closely resembling the version in `factorial3` in any case. So
+why defer such optimizations to the compiler when applying them yourself results
+in code that is easier to write, read and maintain?
 
-The version in [`factorial3`](./factorial.rkt) implements this mathematically
-equivalent variation of the traditional definition of `n!`:
+The version in `factorial3` implements this mathematically equivalent variation
+of the traditional definition of `n!`:
 
 $$
 \begin{align*}
@@ -283,8 +282,8 @@ f(x - 1, \ x * a), & \text{otherwise}
 $$
 
 In particular, it introduces a helper function, `f`, that implements effectively
-the same self-recursive logic as in [`factorial1`](./factorial.rkt) but places
-the self-call in _tail position_.
+the same self-recursive logic as in `factorial1` but places the self-call in
+_tail position_.
 
 ---
 
@@ -299,12 +298,12 @@ the last thing the calling function does such that whatever the call returns
 becomes the value of the caller without further access or manipulation by the
 caller.
 
-In the case of [`factorial1`](./factorial.rkt) vs
-[`factorial3`](./factorial.rkt), the self-call in the former is _not_ in tail
-position because first `factorial1` calls itself, then it multiplies the
-returned value by its own parameter before returning. This requires the use of a
-distinct _stack frame_ at each level in the calling hierarchy to keep track of
-both the caller's state and the value returned from the self-call.
+In the case of `factorial1` vs. `factorial3`, the self-call in the former is
+_not_ in tail position because first `factorial1` calls itself, then it
+multiplies the returned value by its own parameter before returning. This
+requires the use of a distinct _stack frame_ at each level in the calling
+hierarchy to keep track of both the caller's state and the value returned from
+the self-call.
 
 The self-call to `f` in `factorial3` _is_ in tail position because `f` performs
 the necessary multiplication before calling itself, passing the new accumulated
@@ -363,10 +362,9 @@ sequence, only the last subform is in tail position:
 The Scheme specification requires that the compiler detect such tail-calls and
 optimize them in such a way that the resulting code is at least (if not more)
 efficient than the code emitted for an equivalent `do` or `for` loop, without
-growing the stack. So [`factorial3`](./factorial.rkt) has all of the same
-performance and memory optimizations as [`factorial2`](./factorial.rkt), but
-with [CPS](#continuation-passing-style) based optimizations pre-applied at the
-source-code level.
+growing the stack. So `factorial3` has all of the same performance and memory
+optimizations as `factorial2`, but with [CPS](#continuation-passing-style) based
+optimizations pre-applied at the source-code level.
 
 ```scheme
 ;; a good way to define n! (but not the best way)
@@ -380,12 +378,11 @@ source-code level.
 
 But wait! There's more!
 
-Finally, [`!`](./factorial.rkt) implements 100% identical logic to
-[`factorial3`](./factorial.rkt) but using a named `let` to make the code more
-readable. In fact, the version in [`!`](./factorial.rkt) is highly reminiscent
-of that in [`factorial1`](./factorial.rkt), making it quite obvious that the two
-functions are mathematically equivalent, while still avoiding the potential for
-stack overlows.
+Finally, [`!`](./examples.rkt) implements 100% identical logic to `factorial3`
+but using a named `let` to make the code more readable. In fact, the version in
+`!` is highly reminiscent of that in `factorial1`, making it quite obvious that
+the two functions are mathematically equivalent, while still avoiding the
+potential for stack overlows.
 
 ```scheme
 ;; the idiomatic way to implement n! in scheme
@@ -397,11 +394,10 @@ stack overlows.
         (f (- x 1) (* a x)))))
 ```
 
-Even though [`factorial2`](./factorial.rkt) will seem much more intuitive at
-first glance than [`factorial3`](./factorial.rkt) or [`!`](./factorial.rkt) to
-programmers coming to Scheme from other languages (even other Lisp dialects),
-Scheme was designed from the ground up to support self-recursion in tail
-position as the natural way to implement iteration.
+Even though `factorial2` will seem much more intuitive at first glance than
+`factorial3` or `!` to programmers coming to Scheme from other languages (even
+other Lisp dialects), Scheme was designed from the ground up to support
+self-recursion in tail position as the natural way to implement iteration.
 
 The original authors of the first version of Scheme coined the term
 [CPS](#continuation-passing-style) to describe one of their motivations for
@@ -506,8 +502,8 @@ point and use it to construct application-specific flows-of-control. This turns
 out to be so powerful that the earliest versions of Scheme provided only a vary
 basic set of conditional forms and relied on application code using
 tail-recursion and continuations for any non-sequential flow fancier than `if`,
-as stated in the quote from Scheme's original authors [near the top of this
-page](#background).
+as stated in the quote from some of Scheme's early implementers [near the top of
+this page](#background).
 
 Doing so allows Scheme to minimize the number of distinct flow-of-control
 related special forms it defines while maximizing Scheme's ability to express
@@ -521,7 +517,7 @@ executing program's current continuation as a first-class data type.
 
 Scheme does.
 
-### [return-early.rkt](./return-early.rkt)
+### Escaping
 
 Given the following definition of `return-early`:
 
@@ -560,13 +556,13 @@ This is because 1 is the output from the first line in the body of the `lambda`,
 i.e. `(display 1)`, and the result of the whole `call-with-current-continuation`
 invocation is 2, due to the use of `(return 2)`.
 
-There will be no trace of 3 in the output, because the use of the `return`
+There will be no trace of 3 in the output because the use of the `return`
 continuation causes the whole `call-with-current-continuation` form to exit
 before reaching `(display 3)`. This is why Scheme has no explicit `return` or
 `break` statements comparable to other languages. Just use
 `call-with-current-continuation` instead.
 
-### [return-resume.rkt](./return-resume.rkt)
+### Resuming
 
 There is far more to Scheme's first-class continuations than as a verbose
 version of `return` or `break`. Continuations are procedures and procedures are
@@ -578,8 +574,8 @@ control back to the point in the code for which it is the continuation while
 created. If such an invocation is made to and from tail position, this hand-off
 of control from procedure to procedure can continue indefinitely without danger
 of stack overlow, and that is the essence of [CPS](#continuation-passing-style).
-Before going there, here is how the [return-early](./return-early.rkt) example
-can be extended to demonstrate a basic kind of resumable exception handling:
+Before going there, here is how the `return-early` example can be extended to
+demonstrate a basic kind of resumable exception handling:
 
 ```scheme
 ;; return-resume demonstrates using a continuation to resume a
@@ -650,12 +646,11 @@ foo
 
 Understanding the last bullet point is essential.
 
-### [make-resumable.rkt](./make-resumable.rkt)
+### Resuming Is (Usually) Looping
 
-Any non-trivial use of continuations ends up looking like some kind of
+Many non-trivial uses of continuations ends up looking like some kind of
 iteration, even when no explicit looping construct or self-recursion is
-involved. Consider this function, which builds on
-[return-resume](./return-resume.rkt):
+involved. Consider this function, which builds on `return-resume`:
 
 ```scheme
 ;; make-resumable demonstrates using a continuation to resume a previously
@@ -854,40 +849,39 @@ final value of c is 3
 3
 ```
 
-### [dynamic-wind.rkt](./dynamic-wind.rkt)
+### Stack Winding
 
 Any language which supports the ability to exit early from the body of a
 computation -- even by way of a humble `return` statement -- requires the
 ability for a programmer to declare that some specific clean-up code must be
-executed during a process referred to as "stack unwinding." Common Lisp
-provides the `unwind-protect` special form. Numerous languages provide
-variations of `try ... finally ...` code blocks. Ruby provides `ensure`. Go
-provides `defer`. And so on. All of these share the feature of allowing a
-programmer to arrange that a particular block of code will be executed whenever
-and however a given execution context is exited.
+executed during a process referred to as "stack unwinding." Common Lisp provides
+the `unwind-protect` special form. Numerous languages provide variations of `try
+... finally ...` code blocks. Ruby provides `ensure`. Go provides `defer`. C++
+guarantees that destructors for automatic variables are invoked. And so on. All
+of these share the feature of allowing a programmer to arrange that a particular
+block of code will be executed whenever and however a given execution context is
+exited.
 
-As demonstrated by [return-resume.rkt](./return-resume.rkt) and
-[make-resumable](./make-resumable.rkt), first-class continuations up the
-ante by not only allowing an execution context to exit "prematurely" but also
-allowing such previously exited contexts to be re-entered. Scheme's equivalent
-of `unwind-protect` is called `dynamic-wind`, and it provides the ability to
-declare that a particular function must always be called before a given
-execution context is entered and another function must always be called after
-the protected context, no matter how many times and in what ways the protected
-execution boundary is crossed.
+As demonstrated by `return-resume` and `make-resumable`, first-class
+continuations up the ante by not only allowing an execution context to exit
+prematurely but also allowing such previously exited contexts to be re-entered.
+Scheme's equivalent of `unwind-protect` is called `dynamic-wind`, and it
+provides the ability to declare that a particular function must always be called
+before a given execution context is entered and another function must always be
+called after the protected context, no matter how many times and in what ways
+the protected execution boundary is crossed.
 
-[dynamic-wind.rkt](./dynamic-wind.rkt) contains two functions:
+The following two functions demonstrate `dynamic-wind`:
 
-1. `continuation-demo` wraps a closure created by
-   [make-resumable](./make-resumable.rkt) in an invocation of
-   `dynamic-wind`
+1. `continuation-demo` wraps a closure created by `make-resumable` in an
+   invocation of `dynamic-wind`
 
 2. `test` invokes `continuation-demo` multiple times
 
 ```scheme
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; wrap a continuation created using ./make-resumable.rkt in stack
-;; winding / unwinding protection
+;; wrap a continuation created using make-resumable in stack
+;;  winding / unwinding protection
 (define (continuation-demo)
 
   (let ((resumable (make-resumable)))
@@ -981,12 +975,12 @@ exiting protected context
 3
 ```
 
-As can be seen from the output, each output from invoking the `resume`
-continuation is bracketed by output from the before and after thunks passed to
-`dynamic-wind`. For example, if the body of some function assumes that a given
-file is open, putting code to open that file in the "before" thunk using
-`dynamic-wind` and code to close that file in the "after" thunk allows that
-function to be exited and re-entered safely using continuations.
+Each output from invoking the `resume` continuation is bracketed by output from
+the before and after procedures passed to `dynamic-wind`. For example, if the
+body of some function assumes that a given file is open, putting code to open
+that file in the "before" procedure using `dynamic-wind` and code to close that
+file in the "after" procedure allows that function to be exited and re-entered
+safely using continuations.
 
 This is the last of the building blocks necessary to understand CPS.
 
@@ -1000,391 +994,179 @@ languages and compilation strategies, but for implementing complex application
 code for any purpose, built from a small number of provably correct semantic
 building blocks.
 
-### [engines.rkt](./engines.rkt)
+### Concurrency
 
-For example, [engines.rkt](./engines.rkt) is an adaptation of Dybvig and Hieb's
-classic paper, _Engines from Continuations_ using a slightly more modern
-version of Scheme. The _make-engine_, _engine-block_ and _engine-return_ family
-of procedures provides a model for cooperative multi-tasking out of which many
-kinds of co-routines could easily be built without the need for special
-compiler syntax and runtime support along the lines of the `go` statement in
-the Go programming language.
+_[In addition to my home-grown [examples.rkt], see
+[simple-engines.rkt](./simple-engines.rkt) and
+[dh-engines.rkt](./dh-engines.rkt) for more complete examples of
+continuation-based concurrency primitives as described by some of Scheme's early
+implementers back in 1988.]_
+
+For example, [`run-tasks`](./examples.rkt) provides a model for cooperative
+multi-tasking out of which many kinds of co-routines could easily be built
+without the need for special compiler syntax and runtime support along the lines
+of the `go` statement in the Go programming language.
+
+```scheme
+; FIFO queue of tasks to run.
+;
+; See run-tasks schedule-task
+(define task-queue (make-fifo))
+
+; Continuation to invoke in order to yield to the next queued task.
+;
+; See run-tasks schedule-task task-yield
+(define next-task (void))
+
+; Run each task in the FIFO queue in turn until the queue is empty.
+;
+; Sets next-task at the start of each iteration for use by task-yield.
+;
+; See schedule-task! task-yield
+(define (run-tasks . tasks)
+  (for-each schedule-task! tasks)
+  (let loop ((result (void)))
+    (call/cc
+      (lambda (continue)
+        (set! next-task continue)))
+    (if (fifo-empty? task-queue)
+        result
+        (loop ((fifo-pop! task-queue))))))
+
+; Insert the given task at the end of the FIFO queue.
+;
+; See run-tasks task-yield
+(define (schedule-task! task)
+  (fifo-push! task-queue task))
+
+; Schedule a new task to resume this one then invoke the next-task continuation.
+;
+; See run-tasks schedule-task!
+(define (task-yield)
+  (call/cc
+    (lambda (resume)
+      (schedule-task! (lambda () (resume (void))))
+      (next-task (void)))))
+```
+
+where `make-fifo`, `fifo-push!`, `fifo-pop!`, etc. are:
+
+```scheme
+; Return #t if the given FIFO queue is empty, #f otherwise.
+;
+; See make-fifo
+(define (fifo-empty? fifo)
+  (null? (vector-ref fifo 0)))
+
+; Return the number of elements in the given FIFO queue.
+(define (fifo-length fifo)
+  (let loop ((ml (vector-ref fifo 0))
+             (count 0))
+    (if (mpair? ml)
+        (loop (mcdr ml) (+ count 1))
+        count)))
+
+; Remove and return the first element from the given fifo or #<void> if the fifo
+; is empty.
+(define (fifo-pop! fifo)
+  (define head (vector-ref fifo 0))
+  (when (mpair? head)
+    (define element (mcar head))
+    (vector-set! fifo 0 (mcdr head))
+    (unless (mpair? (vector-ref fifo 0))
+      (vector-set! fifo 1 '()))
+    element))
+
+; Add the given element to the end of the given fifo.
+(define (fifo-push! fifo element)
+  (define tail (vector-ref fifo 1))
+  (define entry (mcons element '()))
+  (cond
+    [(mpair? tail)
+     (set-mcdr! tail entry)
+     (vector-set! fifo 1 (mcdr (vector-ref fifo 1)))]
+    [else
+     (vector-set! fifo 0 entry)
+     (vector-set! fifo 1 entry)]))
+
+; Create and return a new fifo initially containing the given elements, if any.
+(define (make-fifo . elements)
+  (define fifo (vector '() '()))
+  (for-each (lambda (element) (fifo-push! fifo element)) elements)
+  fifo)
+```
+
+Here is an example of using `run-tasks` to execute a set of procedures concurrently:
+
+```scheme
+(define (make-example-task label n)
+(lambda ()
+    (let loop ((count 0))
+    (cond ((< count n)
+            (printf "~a ~a~n" label count)
+            (printf "~a ~a~n" label (+ count 1))
+            (task-yield)
+            (loop (+ count 2)))
+            (else
+            (list label count))))))
+
+(displayln
+(run-tasks (make-example-task 'a 4)
+            (make-example-task 'b 8)
+            (make-example-task 'c 6)))
+```
+
+which produces the following output:
+
+```
+a 0
+a 1
+b 0
+b 1
+c 0
+c 1
+a 2
+a 3
+b 2
+b 3
+c 2
+c 3
+b 4
+b 5
+c 4
+c 5
+b 6
+b 7
+(b 8)
+```
+
+As can be seen, each procedure's execution is interleaved with the others. Each
+procedure runs in a loop. Each iteration of each loop prints a couple of lines
+of output then calls `task-yield`. The implementations of `run-tasks` and
+`task-yield` use continuations to transfer control between execution contexts in
+a round-robin fashion until all of the procedures have completed. The final
+result returned by `run-tasks` is that of the last procedure to complete.
 
 <details>
 
-<summary>Concurrency vs Parallel Execution</summary>
-
----
+<summary><b>Concurrency vs Parallel Execution</b></summary>
 
 The discussion of using first-class continuations to implement non-trivial,
 non-sequential, application-specific flows of control references only features
 of "classic" Scheme before any dialects evolved that include built in support
-for OS-level threads, i.e. true parallelism. One nice feature of
-continuation-based co-operative multi-tasking is that task synchronization
-points are fairly course grained compared to parallel thread execution and are
-entirely visible at the level of the application code, itself. But note: this
-does _not_ imply that there are no opportunities to shoot yourself in the foot
-through careless access to shared state between continuations that were created
-in a common lexical environment, especially when using a Scheme implementation
-with built-in support for true parallel execution. Consider yourself warned!
-
----
-
-</details>
-
-[engines.rkt](./engines.rkt) defines four global procedures,
-`decrement-timer!`, `make-engine`, `engine-block` and `engine-return` within a
-lexical scope where they share a number of state variables and helper
-procedures common to them all but private to themselves as a tightly coupled
-group. This is the functional programming equivalent of visibility constraints
-like `private`, `protected`, `friend` etc. in object-oriented programming
-systems.
-
-| Procedure          | Description                                                                                                |
-|--------------------|------------------------------------------------------------------------------------------------------------|
-| `make-engine`      | Create an _engine_ from a _thunk_, as described below                                                      |
-| `engine-return`    | Allow a running engine to signal that it has completed exection                                            |
-| `engine-block`     | Allow a running engine to voluntarily yield its remaining fuel but without signaling that it has completed |
-| `decrement-timer!` | Allow a running engine to periodically consume an increment of "fuel." as described below                  |
-
-- A _thunk_ is any procedure that takes no arguments
-
-- An _engine_ is a procedure that takes three arguments:
-
-  - `fuel` is a number of timer _ticks_ the engine is allocated when it is
-    started
-
-  - `return` is the engine's continuation, if it completes before running
-    out of fuel
-
-  - `expire` is a procedure to call if an engine runs out of fuel before
-    completing
-
-- The `return` continuation is passed two arguments:
-
-  - The engine's value
-  
-  - The amount of remaining, unconsumed fuel
-  
-- The `expire` handler is passed a new engine that is the continuation of the
-  one that expired
-
-- A thunk passed to `make-engine`:
-
-  - Must call `decrement-timer!` from time to time in order consume fuel
-
-  - May call `engine-block` to voluntarily yield control to some other engine
-    without completing
-
-  - May call `engine-return` to explicitly signal that it has completed
-
-  - Return normally, which implicitly invokes `engine-return` (this is an
-    enhancement to the original Dybvig & Hieb version)
-
-- Thunks which fail to call `decrement-timer!` or `engine-block` will block
-  other engines from running
-
-Given the seeming complexity of the interdependence of the four engine-related
-procedures, it is perhaps surprising how relatively little code it takes to
-implement them using finrst-class continuations:
-
-```scheme
-(define decrement-timer! #f)
-(define make-engine #f)
-(define engine-block #f)
-(define engine-return #f)
-
-(letrec ((active? #f)
-         (do-return #f)
-         (do-expire #f)
-         (clock 0)
-         (handler '())
-         (timer-handler
-          (lambda ()
-            (start-timer!
-                (call-with-current-continuation do-expire)
-                timer-handler)))
-         (start-timer!
-          (lambda (ticks new-handler)
-            (set! handler new-handler)
-            (set! clock ticks)))
-         (stop-timer!
-          (lambda ()
-            (let ((remaining clock))
-              (set! clock 0)
-              (set! handler '())
-              remaining)))
-         (new-engine
-          (lambda (resume)
-            (lambda (ticks return expire)
-              (if active?
-                  (error 'engine "attempt to nest engines")
-                  (set! active? #t))
-              ((call-with-current-continuation
-                (lambda (escape)
-                  (set! do-return
-                        (lambda (value ticks)
-                          (set! active? #f)
-                          (escape (lambda () (return value ticks)))))
-                  (set! do-expire
-                        (lambda (resume)
-                          (set! active? #f)
-                          (escape (lambda () (expire (new-engine resume))))))
-                  (resume ticks))))))))
-
-  (set! decrement-timer!
-        (lambda ()
-          (when (> clock 0)
-            (set! clock (- clock 1))
-            (when (< clock 1)
-              (let ((h handler))
-                (stop-timer!)
-                (h))))))
-
-  (set! make-engine
-        (lambda (thunk)
-          (new-engine
-           (lambda (ticks)
-             (start-timer! ticks timer-handler)
-             (engine-return (thunk))))))
-
-  (set! engine-block
-        (lambda ()
-          (call-with-current-continuation
-            (lambda (resume)
-                (do-expire)))))
-
-  (set! engine-return
-        (lambda (value)
-          (if active?
-              (let ((ticks (stop-timer!)))
-                (do-return value ticks))
-              (error 'engine "no engine running")))))
-```
-
-<details>
-
-<summary><b><i>goroutines</i> are like engines</b></summary>
-
----
-
-Engines represent a 100% cooperative paradigm for multi-tasking. There is no
-overarching engine scheduler and no mechanism for forcing one engine to yield to
-another. This may seem highly restrictive to developers familiar with preemptive
-multi-tasking operating systems and multi-core CPU's running multiple threads in
-parallel. But note that there is nothing unusual about cooperative
-multi-tasking. The first few decades of the digital revolution took place using
-hardware and operating systems that were almost 100% single tasking. The first
-version of the Macintosh operating system, circa 1984, was considered quite
-advanced for a desktop OS in that it ran a multi-tasking operating system driven
-by an "event loop" which, at the end of the day, worked much like the engines
-implemented by the preceding example. (Pre-Unix generations of Macs were
-notoriously prone to having to be forcibly rebooted due to one misbhaving
-program failing to yield to any others.)
-
-For a more recent example, the Go programming language is considered quite _au
-courant_. It takes its name from its distinctive `go` statement for launching
-so-called _goroutines_ that interoperate using _channels_... which, again, are
-ultimately a co-operative multi-tasking system lacking any centralized
-scheduling or preemption mechanism. In fact, it would be quite straightforward
-to extend the implementation of engines shown above such that instead of some
-amount of "fuel" that is consulting using a procedure like `decrement-timer!`,
-tasks yielded to one another by sharing some kind of synchronization or
-communication object at which point they would semantically identical to
-_goroutines_.
-
-> Note: I might have summarized this section as "engines are like _goroutines_",
-> since the latter are more famous and popular these days except for the simple
-> fact that the preceding implementation of engines predated the invention of
-> _groutines_ by decades. In fact, I suspect the developers who first designed
-> Go were just as well aware of Dybvig's and Hieb's work as they obviously were
-> of Kernighan's and Ritchie's and many other programming language pioneers of
-> the 70's and 80's, given how much of a throw-back it is to such OG paradigms.
-
----
+for OS-level threads on multi-core CPU's, i.e. true parallelism. One nice
+feature of continuation-based co-operative multi-tasking is that task
+synchronization points are fairly course grained compared to parallel thread
+execution and are entirely visible at the level of the application code, itself.
+But note: this does _not_ imply that there are no opportunities to shoot
+yourself in the foot through careless access to shared state between
+continuations that were created in a common lexical environment, especially when
+using a Scheme implementation with built-in support for true parallel execution.
+Consider yourself warned!
 
 </details>
 
-### [engines-test.rkt](./engines-test.rkt)
-
-Putting all of the above together, [engines-test.rkt](./engines-test.rkt)
-provides an example of using engines which also functions as a basic unit test.
-It defines a macro, `concurrent-or`, which whose behavior is like the built-in
-`or` operator except that it uses engines to interleave evaluation of its
-parameters.
-
-The normal `or` operator is such that the following will never complete:
-
-```scheme
-(or (let loop () (loop)) #t)
-```
-
-because `or` does not attempt to evaluate `#t`, in this case, until `(let loop
-() (loop))` completes which, of course, it never will. The following, however,
-will return `#t`:
-
-```scheme
-(concurrent-or (let loop () (decrement-timer!) (loop)) #t)
-```
-
-given the definition of `concurrent-or` in
-[engines-test.rkt](./engines-test.rkt). This works because `concurrent-or` wraps
-each parameter as the body of a thunk and passes them to an invocation of
-`first-true`. The latter invokes each thunk as an engine whose expire routine
-invokes the continuation of the next in a round-robin fashion. So long as all
-the thunks call `decrement-timer!` inside any inner loops, `concurrent-or` will
-eventually return if any of the engines return a value other than `#f` or all of
-them complete, whichever happens first.
-
-<details>
-
-<summary><b>Calling <code>decrement-timer!</code></b></summary>
-
 ---
-
-Dybvig and Hieb's original version assumed the use of a mechanism like "apply
-hooks" to implicitly call `decrement-timer!`, making any thunk a potential
-candidate for use as an engine in use cases like `concurrent-or`, not just
-well-behaved ones that explicitly call `decrement-timer!`. This was safe for
-them to do since they were the implementers of the original versions of Scheme
-and could tweak its runtime at will. More modern versions of Scheme have very
-inconsistent features for this kind of "meta programming." Rather than create
-examples that were tightly coupled to some particular Scheme variant or other, I
-chose to leave out any such attempt. The consequence is that my `concurrent-or`
-is less robust than D&H's original `parallel-or`. I.e. mine is only an
-improvement over non-parallel `or` when passed well-behaved thunks. Again, this
-is true for any system based on co-operative multi-tasking. That is, in fact,
-the very definition of "co-operative."
-
----
-
-</details>
-
-```scheme
-(define first-true #f)
-
-;; Macro: (concurrent-or ...)
-;;
-;; Like (or ...) except that it will return if even one expression
-;; returns a value other than #f, even if one or more expressions
-;; never return.
-;;
-;; See: first-true
-(define-syntax concurrent-or
-  (syntax-rules ()
-    ((_ e ...)
-     (first-true (lambda () e) ...))))
-
-;; Unit test for engines.
-;;
-;; Invoke concurrent-or on two expressions, the first of which never
-;; returns.
-;;
-;; count - the argument to pass to finite-loop (q.v.)
-(define (engines-test count)
-  (letrec ((infinite-loop-count 0)
-           (finite-loop-count 0)
-           (infinite-loop
-            (lambda ()
-              (decrement-timer!)
-              (set! infinite-loop-count
-                    (+ infinite-loop-count 1))
-              (display "infinite loop")
-              (newline)
-              (infinite-loop)))
-           (finite-loop
-            (lambda (count)
-              (decrement-timer!)
-              (set! finite-loop-count
-                    (+ finite-loop-count 1))
-              (if (> count 0)
-                  (begin
-                    (display "finite loop count ")
-                    (display count)
-                    (newline)
-                    (finite-loop (- count 1)))
-                  (begin
-                    (display "infinite-loop-count ")
-                    (display infinite-loop-count)
-                    (newline)
-                    (display "finite-loop-count ")
-                    (display finite-loop-count)
-                    (newline)
-                    #t)))))
-    (concurrent-or
-     (infinite-loop)
-     (finite-loop count))))
-
-(let ((make-queue
-       (lambda ()
-         (let ((front '())
-               (back '()))
-
-           (lambda (message . arguments)
-
-             (case message
-
-               ((enqueue)
-                (when (null? arguments)
-                  (error 'queue "missing argument to push"))
-                (set! back (cons (car arguments) back)))
-
-               ((dequeue)
-                (when (null? front)
-                  (set! front (reverse back))
-                  (set! back '()))
-                (when (null? front)
-                  (error 'queue "empty queue"))
-                (let ((value (car front)))
-                  (set! front (cdr front))
-                  value))
-
-               ((empty?)
-                (and (null? front) (null? back)))
-
-               (else
-                (error 'queue "unsupported message" message))))))))
-
-  ;; Function: (first-true . thunks)
-  ;;
-  ;; Return the value of the first of the given procedures to return a
-  ;; value other than #f or #f if all of the procedures terminate with
-  ;; the value #f.
-  ;;
-  ;; Uses engines to interleave execution of the given procedures such
-  ;; that first-true will return if at least one of the procedures
-  ;; returns a value other then #f even if one or more of the procedures
-  ;; never returns.
-  ;;
-  ;; As with make-engine and engine-return, this is adapted from Dybvig
-  ;; and Hieb, "Engines from Continuations" [1988]. It serves as a unit
-  ;; test for engines. Note that this demonstrates the power of engines
-  ;; to implement an extremely light-weight co-operative multi-tasking
-  ;; mechanism in pure Scheme.
-  ;;
-  ;; See: make-engine, concurrent-or
-  (set! first-true
-        (lambda thunks
-          (letrec ((engines
-                    ;; FIFO queue of engines to run
-                    (make-queue))
-                   (run
-                    ;; execute each engine in the queue, removing engines that
-                    ;; terminate, re-enqueueing ones that expire, until one
-                    ;; returns a value other than #f
-                    (lambda ()
-                      (if (engines 'empty?)
-                          #f
-                          (let ((engine (engines 'dequeue)))
-                            (engine
-                             1
-                             (lambda (result ticks) (or result (run)))
-                             (lambda (engine) (engines 'enqueue engine) (run))))))))
-            (for-each (lambda (thunk)
-                        (engines 'enqueue (make-engine thunk)))
-                      thunks)
-            (run)))))
-```
 
 ## Stack Frames, Tail Calls and Continuations
 
@@ -1514,3 +1296,4 @@ structures.
 [λ-Calculus]: https://en.wikipedia.org/wiki/Lambda_calculus
 [Racket]: https://racket-lang.org/
 [sexpr]: https://en.wikipedia.org/wiki/S-expression
+[examples.rkt]: ./examples.rkt

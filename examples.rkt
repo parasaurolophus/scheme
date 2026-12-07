@@ -1,11 +1,10 @@
 #lang racket/base
 
+; see https://github.com/parasaurolophus/fifo
+(require fifo)
+
 (provide !
-         fifo-empty?
-         fifo-length
-         fifo-pop!
-         fifo-push!
-         make-fifo
+         fibonacci
          run-tasks
          schedule-task!
          task-yield)
@@ -15,67 +14,41 @@
 ;
 ; Tail-recursive implementation of n!
 ;
+;                /̅  a,                  if x <= 1
+; let f(x, a) = {
+;                \_ f(x - 1, x * a),    otherwise
 ; n! = f(n, 1)
-;                  /̅  a,                  if x <= 1
-; where f(x, a) = {
-;                  \_ f(x - 1, x * a),    otherwise
 ;
 ; Return n! or raise an error if n is not numeric.
 (define (! n)
-  (let f ((x n)
+  (let f ((x (floor (inexact->exact n)))
           (a 1))
     (if (<= x 1)
         a
         (f (- x 1) (* x a)))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-; fifo-empty? fifo-length fifo-pop! fifo-push! make-fifo
-
-; Return #t if the given FIFO queue is empty, #f otherwise.
+; ficonacci
 ;
-; See make-fifo
-(define (fifo-empty? fifo)
-  (null? (vector-ref fifo 0)))
-
-; Return the number of elements in the given FIFO queue.
-(define (fifo-length fifo)
-  (let loop ((ml (vector-ref fifo 0))
-             (count 0))
-    (if (mpair? ml)
-        (loop (mcdr ml) (+ count 1))
-        count)))
-
-; Remove and return the first element from the given fifo or #<void> if the fifo
-; is empty.
-(define (fifo-pop! fifo)
-  (define head (vector-ref fifo 0))
-  (when (mpair? head)
-    (define element (mcar head))
-    (vector-set! fifo 0 (mcdr head))
-    (unless (mpair? (vector-ref fifo 0))
-      (vector-set! fifo 1 '()))
-    element))
-
-; Add the given element to the end of the given fifo.
-(define (fifo-push! fifo element)
-  (define tail (vector-ref fifo 1))
-  (define entry (mcons element '()))
-  (cond
-    [(mpair? tail)
-     (set-mcdr! tail entry)
-     (vector-set! fifo 1 (mcdr (vector-ref fifo 1)))]
-    [else
-     (vector-set! fifo 0 entry)
-     (vector-set! fifo 1 entry)]))
-
-; Create and return a new fifo initially containing the given elements, if any.
-(define (make-fifo . elements)
-  (define fifo (vector '() '()))
-  (for-each (lambda (element) (fifo-push! fifo element)) elements)
-  fifo)
+; Tail-recursive implementation of the Fibonacci function
+;
+;                       /̅  a0,                       if x < 1
+; let fib(x, a0, a1) = {   a1,                       if x < 2
+;                       \_ fib(x - 1, a1, a0 + a1),  otherwise
+;
+; fibanacci(n) = fib(n, 0, 1)
+;
+; Return fibonacci(n) or raise an exception if n is not numeric
+(define (fibonacci n)
+  (let fib ((x n)
+            (a0 0)
+            (a1 1))
+    (cond ((< x 1) a0)
+          ((< x 2) a1)
+          (else (fib (- x 1) a1 (+ a0 a1))))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-; run-tasks schedule-task! task-yield
+; run-tasks, schedule-task!, task-yield
 
 ; FIFO queue of tasks to run.
 ;
@@ -124,19 +97,23 @@
 
   (require rackunit)
 
-  (check-= (! 4) 24 0)
+  (check-exn exn:fail:contract? (lambda () (! 'a)))
+  (check-= (! 8.9) 40320 0)
 
-  (let ((fifo (make-fifo 0 1 2)))
+  (let loop ((n 0)
+             (expected '(1 1 2 6 24 120 720 5040 40320 362880)))
+    (unless (null? expected)
+      (check-= (! n) (car expected) 0)
+      (loop (+ n 1) (cdr expected))))
 
-    (check-= (fifo-length fifo) 3 0)
-    (check-= (fifo-pop! fifo) 0 0)
-    (check-= (fifo-pop! fifo) 1 0)
-    (check-= (fifo-pop! fifo) 2 0)
-    (check-= (fifo-length fifo) 0 0)
-    (fifo-push! fifo 42)
-    (check-= (fifo-length fifo) 1 0)
-    (check-= (fifo-pop! fifo) 42 0)
-    (check-= (fifo-length fifo) 0 0))
+  (check-exn exn:fail:contract? (lambda () (fibonacci 'a)))
+  (check-= (fibonacci 8.9) 21 0)
+
+  (let loop ((n 0)
+             (expected '(0 1 1 2 3 5 8 13 21 34)))
+    (unless (null? expected)
+      (check-= (fibonacci n) (car expected) 0)
+      (loop (+ n 1) (cdr expected))))
 
   (let ((counts (make-hash)))
 
@@ -165,20 +142,31 @@
 ;     racket examples.rkt
 (module+ main
 
-  (printf "100! = ~a~n" (! 100))
+  (let loop ((n 0))
+    (when (< n 10)
+      (printf "~a! = ~a~n" n (! n))
+      (loop (+ n 1))))
+
+  (newline)
+
+  (let loop ((n 0))
+    (when (< n 10)
+      (printf "fibonacci(~a) = ~a~n" n (fibonacci n))
+      (loop (+ n 1))))
+
+  (newline)
 
   (define (make-example-task label n)
     (lambda ()
       (let loop ((count 0))
         (cond ((< count n)
                (printf "~a ~a~n" label count)
-               (printf "~a ~a~n" label (+ count 1))
                (task-yield)
-               (loop (+ count 2)))
+               (loop (+ count 1)))
               (else
                 (list label count))))))
 
   (displayln
-    (run-tasks (make-example-task 'a 4)
-               (make-example-task 'b 8)
-               (make-example-task 'c 6))))
+    (run-tasks (make-example-task 'a 2)
+               (make-example-task 'b 4)
+               (make-example-task 'c 3))))

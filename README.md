@@ -43,9 +43,9 @@ Numerals] and corresponding arithmetic operations):
 
 $$
 \begin{align*}
-\text{Let} \ f & = (\lambda x . (x + 1)) \\
-\text{and} \ n & = f(2) \\
-\therefore n & \equiv 3
+\text{Let} \ f = (\lambda x . (x + 1)) \\
+\text{and} \ n = f(2) \\
+\therefore \ n \equiv 3
 \end{align*}
 $$
 
@@ -53,18 +53,15 @@ _[Note that Church would have written the preceding on a chalkboard as:_
 
 $$
 \begin{align*}
-\text{Let} \ f & = \lambda x . + x \ 1 \\
-\text{and} \ n & = f \ 2 \\
-\therefore n & \equiv 3
+\text{Let} \ f = \lambda x . + x \ 1 \\
+\text{and} \ n = f \ 2 \\
+\therefore \ n \equiv 3
 \end{align*}
 $$
 
 _He was a huge fan of prefix (a.k.a. Polish) notation and missed no opportunity
 to extole its virtues, primariy due to the fact that it allows for almost all
-parentheses to be eliminated from a formal language. I know because I was there,
-having been an undergraduate in the Philosophy Department at UCLA in the late
-1970's while Church was still teaching courses like_ Topics in Metamathematics
-_to dewy-eyed Sophomores like myself, at the time.]_
+parentheses to be eliminated from a formal language.]_
 
 
 The preceding would be read in English as:

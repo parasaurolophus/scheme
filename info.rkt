@@ -1,5 +1,5 @@
 #lang info
 
 (define collection "examples")
-(define deps '("base" "fifo"))
+(define deps '("base"))
 (define build-deps '("rackunit-lib"))
